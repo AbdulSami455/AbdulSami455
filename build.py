@@ -40,7 +40,7 @@ MESSAGES = [
 ]
 SLOT = 5.2          # seconds each message owns
 WORD = 0.16         # seconds between words
-HERO_H = 640
+HERO_H = 540
 CYCLE = SLOT * len(MESSAGES)
 
 
@@ -96,8 +96,9 @@ def hero():
     words, mouth_anim = speech()
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 {HERO_H}" width="460" height="{HERO_H}" role="img" aria-label="A line drawing of a bearded engineer at a laptop, introducing Abdul Sami">
 <style>{THEME}</style>
-<g transform="translate(0 24)">
+<g transform="translate(0 8)">
 {words}
+<g transform="translate(0 -44)">
 
 <g fill="none" stroke-linecap="round" stroke-linejoin="round">
   <animateTransform attributeName="transform" type="translate" values="0 0;0 -2.5;0 0" keyTimes="0;.5;1" dur="4.2s" repeatCount="indefinite" {EASE}/>
@@ -140,6 +141,7 @@ def hero():
 <circle class="st" cx="230" cy="468" r="8" fill="none" stroke-width="2.4" {draw(0.9, 0.4)}</circle>
 <path class="st" stroke-width="3.2" stroke-linecap="round" d="M96 536 H364" {draw(0.5, 0.7)}</path>
 </g>
+</g>
 </svg>
 """
 
@@ -160,7 +162,7 @@ PROJECTS = [
     ("Crewqo", "Runs an agency: team, payroll, clients", "https://crewqo.com"),
 ]
 STEP = 1.4
-ROW_H = 40
+ROW_H = 32
 
 
 def row(i, name, desc):
@@ -173,22 +175,22 @@ def row(i, name, desc):
     keys = f"0;0.03;{a - 0.03:.4f};{a:.4f};1"
     on = (f'dur="{period:.1f}s" begin="{0.6 + i * STEP:.1f}s" repeatCount="indefinite" keyTimes="{keys}" '
           f'calcMode="spline" keySplines=".4 0 .2 1;0 0 1 1;.4 0 .2 1;0 0 1 1"')
-    underline = round(len(name) * 8.3)
+    underline = round(len(name) * 8.0)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 {ROW_H}" width="460" height="{ROW_H}" role="img" aria-label="{escape(name)}: {escape(desc)}">
 <style>{THEME}</style>
-<text class="fg" x="2" y="24" font-family="{SANS}" font-size="15.5" font-weight="600">{escape(name)}</text>
-<rect class="fg" x="2" y="29" height="1.6" rx=".8" width="0"><animate attributeName="width" {on} values="0;{underline};{underline};0;0"/></rect>
-<text class="mut" x="136" y="24" font-family="{SANS}" font-size="13">{escape(desc)}</text>
-<text class="mut" x="456" y="24" text-anchor="end" font-family="{SANS}" font-size="14">↗<animateTransform attributeName="transform" type="translate" {on} values="0 0;2 -2;2 -2;0 0;0 0"/></text>
-<path class="sl" d="M0 39.5 H460" stroke-width="1"/>
+<text class="fg" x="2" y="20" font-family="{SANS}" font-size="15" font-weight="600">{escape(name)}</text>
+<rect class="fg" x="2" y="24.5" height="1.5" rx=".8" width="0"><animate attributeName="width" {on} values="0;{underline};{underline};0;0"/></rect>
+<text class="mut" x="136" y="20" font-family="{SANS}" font-size="13">{escape(desc)}</text>
+<text class="mut" x="456" y="20" text-anchor="end" font-family="{SANS}" font-size="14">↗<animateTransform attributeName="transform" type="translate" {on} values="0 0;2 -2;2 -2;0 0;0 0"/></text>
+<path class="sl" d="M0 31.5 H460" stroke-width="1"/>
 </svg>
 """
 
 
 HEADER = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 {ROW_H}" width="460" height="{ROW_H}" role="img" aria-label="Projects">
 <style>{THEME}</style>
-<text class="mut" x="2" y="24" font-family="{SANS}" font-size="13">Projects</text>
-<path class="sl" d="M0 39.5 H460" stroke-width="1"/>
+<text class="mut" x="2" y="20" font-family="{SANS}" font-size="13">Projects</text>
+<path class="sl" d="M0 31.5 H460" stroke-width="1"/>
 </svg>
 """
 
@@ -197,6 +199,15 @@ HEADER = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 {ROW_H}" w
 ALT = ("Hey, I'm Abdul Sami, backend and AI engineer at Intrace. I build AI agents, OSINT systems "
        "and the DevOps that runs them. Top Rated Plus on Upwork, 40+ clients in 12 countries.")
 LINKEDIN = "https://linkedin.com/in/abdul-sami-a48b78234"
+STACK = [
+    ("AI and LLMs", "OpenAI · Anthropic · Gemini · LangChain · LangGraph · Vercel AI SDK · Hugging Face · MCP · RAG and vector search"),
+    ("Frontend", "Next.js · React · TypeScript · JavaScript · Tailwind CSS · shadcn/ui · Framer Motion"),
+    ("Backend and APIs", "Python · FastAPI · Node.js · Express · NestJS · REST APIs · WebSockets"),
+    ("Data", "PostgreSQL · Supabase · MongoDB · Redis · pgvector · Pinecone · Qdrant · Prisma"),
+    ("Automation", "n8n · Make · HubSpot · Stripe · Webhooks"),
+    ("Cloud and DevOps", "Docker · AWS · Vercel · GitHub Actions · Kubernetes · Jenkins · Git"),
+    ("AI-assisted dev", "Claude Code · Cursor · GitHub Copilot"),
+]
 LINKS = [
     ("LinkedIn", LINKEDIN),
     ("X", "https://twitter.com/abdulsami1211"),
@@ -225,7 +236,10 @@ readme = [
 ]
 readme += [f'<a href="{url}"><img src="{src}" width="49%" alt={quoteattr(f"{n}: {d}")}></a><br>' for src, n, d, url in rows]
 readme[-1] = readme[-1].removesuffix("<br>")
-readme += ["</p>", '<br clear="left">', "", '<p align="center">',
+readme += ["</p>", '<br clear="left">', "", "<p>"]
+readme += [f"<b>{escape(k)}</b> &nbsp; {escape(v)}<br>" for k, v in STACK]
+readme[-1] = readme[-1].removesuffix("<br>")
+readme += ["</p>", "", '<p align="center">',
            " &nbsp;·&nbsp;\n".join(f'<a href="{u}">{t}</a>' for t, u in LINKS), "</p>", ""]
 (ROOT / "README.md").write_text("\n".join(readme))
 print("built", len(rows) + 2, "images and README.md")
