@@ -15,15 +15,7 @@
 </p>
 <br clear="left">
 
-<p>
-<b>AI and LLMs</b> &nbsp; OpenAI · Anthropic · Gemini · LangChain · LangGraph · Vercel AI SDK · Hugging Face · MCP · RAG and vector search<br>
-<b>Frontend</b> &nbsp; Next.js · React · TypeScript · JavaScript · Tailwind CSS · shadcn/ui · Framer Motion<br>
-<b>Backend and APIs</b> &nbsp; Python · FastAPI · Node.js · Express · NestJS · REST APIs · WebSockets<br>
-<b>Data</b> &nbsp; PostgreSQL · Supabase · MongoDB · Redis · pgvector · Pinecone · Qdrant · Prisma<br>
-<b>Automation</b> &nbsp; n8n · Make · HubSpot · Stripe · Webhooks<br>
-<b>Cloud and DevOps</b> &nbsp; Docker · AWS · Vercel · GitHub Actions · Kubernetes · Jenkins · Git<br>
-<b>AI-assisted dev</b> &nbsp; Claude Code · Cursor · GitHub Copilot
-</p>
+<img src="assets/stack.svg?v=a122dfdb" width="100%" alt="Tech stack. AI and LLMs: OpenAI, Anthropic, Gemini, LangChain, LangGraph, Vercel AI SDK, Hugging Face, MCP, RAG and vector search. Frontend: Next.js, React, TypeScript, JavaScript, Tailwind CSS, shadcn/ui, Framer Motion. Backend and APIs: Python, FastAPI, Node.js, Express, NestJS, REST APIs, WebSockets. Data: PostgreSQL, Supabase, MongoDB, Redis, pgvector, Pinecone, Qdrant, Prisma. Automation: n8n, Make, HubSpot, Stripe, Webhooks. Cloud and DevOps: Docker, AWS, Vercel, GitHub Actions, Kubernetes, Jenkins, Git. AI-assisted dev: Claude Code, Cursor, GitHub Copilot.">
 
 <p align="center">
 <a href="https://linkedin.com/in/abdul-sami-a48b78234">LinkedIn</a> &nbsp;·&nbsp;

@@ -8,6 +8,7 @@ LINKS below and run it again. Each image URL in the README carries a hash of
 the file, so browsers fetch a fresh copy whenever a file changes.
 """
 import hashlib
+import json
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
@@ -199,15 +200,83 @@ HEADER = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 {ROW_H}" w
 ALT = ("Hey, I'm Abdul Sami, backend and AI engineer at Intrace. I build AI agents, OSINT systems "
        "and the DevOps that runs them. Top Rated Plus on Upwork, 40+ clients in 12 countries.")
 LINKEDIN = "https://linkedin.com/in/abdul-sami-a48b78234"
+# (category, [(name, Simple Icons slug or None)]). Logos come from Simple Icons
+# (CC0), saved in stack-icons.json; None draws a plain mark, for concepts and
+# for brands that asked Simple Icons to drop their logo (OpenAI, AWS, Pinecone).
 STACK = [
-    ("AI and LLMs", "OpenAI · Anthropic · Gemini · LangChain · LangGraph · Vercel AI SDK · Hugging Face · MCP · RAG and vector search"),
-    ("Frontend", "Next.js · React · TypeScript · JavaScript · Tailwind CSS · shadcn/ui · Framer Motion"),
-    ("Backend and APIs", "Python · FastAPI · Node.js · Express · NestJS · REST APIs · WebSockets"),
-    ("Data", "PostgreSQL · Supabase · MongoDB · Redis · pgvector · Pinecone · Qdrant · Prisma"),
-    ("Automation", "n8n · Make · HubSpot · Stripe · Webhooks"),
-    ("Cloud and DevOps", "Docker · AWS · Vercel · GitHub Actions · Kubernetes · Jenkins · Git"),
-    ("AI-assisted dev", "Claude Code · Cursor · GitHub Copilot"),
+    ("AI and LLMs", [("OpenAI", None), ("Anthropic", "anthropic"), ("Gemini", "googlegemini"), ("LangChain", "langchain"),
+                     ("LangGraph", "langgraph"), ("Vercel AI SDK", "vercel"), ("Hugging Face", "huggingface"),
+                     ("MCP", "modelcontextprotocol"), ("RAG and vector search", None)]),
+    ("Frontend", [("Next.js", "nextdotjs"), ("React", "react"), ("TypeScript", "typescript"), ("JavaScript", "javascript"),
+                  ("Tailwind CSS", "tailwindcss"), ("shadcn/ui", "shadcnui"), ("Framer Motion", "framer")]),
+    ("Backend and APIs", [("Python", "python"), ("FastAPI", "fastapi"), ("Node.js", "nodedotjs"), ("Express", "express"),
+                          ("NestJS", "nestjs"), ("REST APIs", None), ("WebSockets", None)]),
+    ("Data", [("PostgreSQL", "postgresql"), ("Supabase", "supabase"), ("MongoDB", "mongodb"), ("Redis", "redis"),
+              ("pgvector", None), ("Pinecone", None), ("Qdrant", "qdrant"), ("Prisma", "prisma")]),
+    ("Automation", [("n8n", "n8n"), ("Make", "make"), ("HubSpot", "hubspot"), ("Stripe", "stripe"), ("Webhooks", None)]),
+    ("Cloud and DevOps", [("Docker", "docker"), ("AWS", None), ("Vercel", "vercel"), ("GitHub Actions", "githubactions"),
+                          ("Kubernetes", "kubernetes"), ("Jenkins", "jenkins"), ("Git", "git")]),
+    ("AI-assisted dev", [("Claude Code", "claude"), ("Cursor", "cursor"), ("GitHub Copilot", "githubcopilot")]),
 ]
+ICON_PATHS = json.loads((ROOT / "stack-icons.json").read_text())
+
+
+def text_width(text, size):
+    """Rough width of system sans text, enough to space items without overlap."""
+    w = 0.0
+    for c in text:
+        if c in "ijlI.,:;'|!tfr/":
+            w += 0.32
+        elif c == " ":
+            w += 0.28
+        elif c in "MWmw":
+            w += 0.84
+        elif c.isupper():
+            w += 0.67
+        elif c.isdigit():
+            w += 0.57
+        else:
+            w += 0.56
+    return w * size
+
+
+def stack_svg():
+    W, LABEL_W, X0, X1 = 920, 168, 176, 916
+    ICON, FONT, GAP, LINE = 17, 14.5, 26, 32
+    parts, y = [], 0
+    parts.append(f'<text class="mut" x="2" y="20" font-family="{SANS}" font-size="13">Stack</text>'
+                 f'<path class="sl" d="M0 31.5 H{W}" stroke-width="1"/>')
+    y = 32
+    for r, (label, items) in enumerate(STACK):
+        x, line, cells = X0, 0, []
+        for name, slug in items:
+            w = ICON + 8 + text_width(name, FONT)
+            if x + w > X1:
+                x, line = X0, line + 1
+            cy = y + 22 + line * LINE
+            if slug:
+                k = ICON / 24
+                cells.append(f'<path class="fg" transform="translate({x:.1f} {cy - ICON / 2:.1f}) scale({k:.4f})" d="{ICON_PATHS[slug]}"/>')
+            else:
+                cells.append(f'<circle class="sm" cx="{x + ICON / 2:.1f}" cy="{cy:.1f}" r="6.5" fill="none" stroke-width="1.6"/>'
+                             f'<circle class="mut" cx="{x + ICON / 2:.1f}" cy="{cy:.1f}" r="2"/>')
+            cells.append(f'<text class="fg" x="{x + ICON + 8:.1f}" y="{cy + 4.6:.1f}" font-family="{SANS}" font-size="{FONT}">{escape(name)}</text>')
+            x += w + GAP
+        h = 22 + line * LINE + 18
+        begin = 0.15 + r * 0.12
+        parts.append(
+            f'<g opacity="0"><animate attributeName="opacity" values="0;1" begin="{begin:.2f}s" dur=".7s" fill="freeze"/>'
+            f'<animateTransform attributeName="transform" type="translate" values="0 6;0 0" begin="{begin:.2f}s" dur=".7s" fill="freeze" {EASE}/>'
+            f'<text class="mut" x="2" y="{y + 26.6:.1f}" font-family="{SANS}" font-size="13">{escape(label)}</text>'
+            f'{"".join(cells)}</g>'
+            f'<path class="sl" d="M0 {y + h - 0.5:.1f} H{W}" stroke-width="1"/>'
+        )
+        y += h
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {y}" width="{W}" height="{y}" role="img" aria-label="Tech stack">'
+            f'<style>{THEME} .sm{{stroke:#6E7781}} @media (prefers-color-scheme: dark){{ .sm{{stroke:#8B949E}} }}</style>'
+            f'{"".join(parts)}</svg>\n')
+
+
 LINKS = [
     ("LinkedIn", LINKEDIN),
     ("X", "https://twitter.com/abdulsami1211"),
@@ -236,10 +305,9 @@ readme = [
 ]
 readme += [f'<a href="{url}"><img src="{src}" width="49%" alt={quoteattr(f"{n}: {d}")}></a><br>' for src, n, d, url in rows]
 readme[-1] = readme[-1].removesuffix("<br>")
-readme += ["</p>", '<br clear="left">', "", "<p>"]
-readme += [f"<b>{escape(k)}</b> &nbsp; {escape(v)}<br>" for k, v in STACK]
-readme[-1] = readme[-1].removesuffix("<br>")
-readme += ["</p>", "", '<p align="center">',
+stack = write("stack.svg", stack_svg())
+stack_alt = "Tech stack. " + " ".join(f"{k}: {', '.join(n for n, _ in v)}." for k, v in STACK)
+readme += ["</p>", '<br clear="left">', "", f'<img src="{stack}" width="100%" alt={quoteattr(stack_alt)}>', "", '<p align="center">',
            " &nbsp;·&nbsp;\n".join(f'<a href="{u}">{t}</a>' for t, u in LINKS), "</p>", ""]
 (ROOT / "README.md").write_text("\n".join(readme))
 print("built", len(rows) + 2, "images and README.md")
